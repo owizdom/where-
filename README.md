@@ -4,8 +4,6 @@ An interactive classifier based on *Some Simple Economics of AGI* (Catalini, Hui
 
 Two sliders. Instant answer. Four economic zones.
 
-**Live → [your-username.github.io/where-does-your-work-live](https://your-username.github.io/where-does-your-work-live)**
-
 ---
 
 Built from the paper's core model:
