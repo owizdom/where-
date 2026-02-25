@@ -1,0 +1,677 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Where Does Your Work Live? — Economics of AGI</title>
+<style>
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+:root {
+  --bg: #faf8f4;
+  --white: #ffffff;
+  --border: #e8e2d8;
+  --text: #1c1a17;
+  --muted: #9a9080;
+  --safe-col:    #1a7a4a;
+  --safe-bg:     #f0faf4;
+  --safe-border: #b8e8cc;
+  --risk-col:    #b82020;
+  --risk-bg:     #fff5f5;
+  --risk-border: #f0b8b8;
+  --artisan-col: #1a4fa0;
+  --artisan-bg:  #f0f5ff;
+  --artisan-border: #b8ccf0;
+  --tacit-col:   #6a5a40;
+  --tacit-bg:    #faf6ee;
+  --tacit-border:#d8cdb8;
+}
+
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: 'Georgia', serif;
+  min-height: 100vh;
+}
+
+/* ── HEADER ── */
+.top {
+  text-align: center;
+  padding: 56px 24px 0;
+}
+.eyebrow {
+  font-size: 10px;
+  letter-spacing: 3px;
+  text-transform: uppercase;
+  color: var(--muted);
+  margin-bottom: 18px;
+}
+.top h1 {
+  font-size: clamp(28px, 5vw, 48px);
+  font-weight: normal;
+  letter-spacing: -0.5px;
+  line-height: 1.2;
+  max-width: 700px;
+  margin: 0 auto 14px;
+}
+.top .lead {
+  font-size: 15px;
+  color: var(--muted);
+  font-style: italic;
+  max-width: 540px;
+  margin: 0 auto;
+  line-height: 1.65;
+}
+
+/* ── MAIN LAYOUT ── */
+.main {
+  max-width: 980px;
+  margin: 52px auto 0;
+  padding: 0 24px;
+  display: grid;
+  grid-template-columns: 320px 1fr;
+  gap: 32px;
+  align-items: start;
+}
+@media (max-width: 720px) {
+  .main { grid-template-columns: 1fr; }
+}
+
+/* ── SLIDERS ── */
+.sliders {
+  background: var(--white);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 28px;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+}
+.slider-block { margin-bottom: 32px; }
+.slider-block:last-child { margin-bottom: 0; }
+.s-label {
+  font-size: 11px;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  color: var(--muted);
+  margin-bottom: 6px;
+}
+.s-question {
+  font-size: 15px;
+  line-height: 1.5;
+  margin-bottom: 20px;
+  color: var(--text);
+}
+.s-ends {
+  display: flex;
+  justify-content: space-between;
+  font-size: 10px;
+  color: var(--muted);
+  margin-bottom: 8px;
+  font-style: italic;
+}
+input[type=range] {
+  -webkit-appearance: none;
+  width: 100%;
+  height: 3px;
+  background: var(--border);
+  border-radius: 2px;
+  outline: none;
+  cursor: pointer;
+}
+input[type=range]::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  width: 18px; height: 18px;
+  border-radius: 50%;
+  background: var(--text);
+  cursor: pointer;
+  box-shadow: 0 1px 4px rgba(0,0,0,0.2);
+}
+.s-val {
+  text-align: center;
+  font-size: 12px;
+  color: var(--muted);
+  margin-top: 8px;
+  font-family: monospace;
+}
+
+/* ── MATRIX + RIGHT ── */
+.right { display: flex; flex-direction: column; gap: 24px; }
+
+.matrix-wrap {
+  background: var(--white);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 24px;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+}
+.matrix-title {
+  font-size: 11px;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  color: var(--muted);
+  margin-bottom: 14px;
+}
+canvas {
+  display: block;
+  width: 100% !important;
+}
+
+/* ── ZONE CARD ── */
+.zone-card {
+  border-radius: 12px;
+  padding: 28px 32px;
+  border: 1.5px solid var(--border);
+  transition: all 0.35s ease;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+}
+.zone-eyebrow {
+  font-size: 10px;
+  letter-spacing: 3px;
+  text-transform: uppercase;
+  color: var(--muted);
+  margin-bottom: 10px;
+}
+.zone-name {
+  font-size: clamp(22px, 3vw, 30px);
+  font-weight: normal;
+  margin-bottom: 16px;
+  line-height: 1.2;
+}
+.zone-verdict {
+  font-size: 14px;
+  line-height: 1.75;
+  color: #4a4540;
+}
+.zone-verdict strong { color: var(--text); }
+.zone-eq {
+  margin-top: 16px;
+  font-size: 11px;
+  font-family: monospace;
+  color: var(--muted);
+  background: rgba(0,0,0,0.03);
+  border-radius: 6px;
+  padding: 8px 12px;
+  display: inline-block;
+}
+
+/* ── PROJECTION ── */
+.projection {
+  background: var(--white);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 24px 28px;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.04);
+}
+.proj-title {
+  font-size: 11px;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  color: var(--muted);
+  margin-bottom: 14px;
+}
+.proj-years {
+  display: flex;
+  gap: 12px;
+}
+.proj-yr {
+  flex: 1;
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 12px;
+  text-align: center;
+}
+.proj-yr .py-year {
+  font-size: 10px;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  color: var(--muted);
+  margin-bottom: 6px;
+}
+.proj-yr .py-zone {
+  font-size: 12px;
+  font-weight: bold;
+}
+.proj-yr .py-note {
+  font-size: 10px;
+  color: var(--muted);
+  margin-top: 4px;
+  font-style: italic;
+}
+
+/* ── FOOTER ── */
+.footer {
+  text-align: center;
+  padding: 48px 24px 60px;
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 1.8;
+}
+.footer em { font-style: italic; }
+
+/* ── SHARE TEXT ── */
+.share {
+  text-align: center;
+  margin-top: 24px;
+  padding: 0 24px;
+}
+.share-text {
+  display: inline-block;
+  background: var(--white);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 12px 20px;
+  font-size: 13px;
+  color: var(--muted);
+  font-style: italic;
+  cursor: pointer;
+  transition: background 0.2s;
+  user-select: all;
+}
+.share-text:hover { background: var(--bg); }
+.copy-hint {
+  font-size: 10px;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  color: var(--muted);
+  margin-top: 6px;
+}
+</style>
+</head>
+<body>
+
+<div class="top">
+  <div class="eyebrow">Derived from "Some Simple Economics of AGI" — Catalini, Hui, Wu · MIT · Feb 2026</div>
+  <h1>Where does your work live in the AGI economy?</h1>
+  <div class="lead">
+    The new dividing line isn't skilled vs unskilled. It's <em>measurable vs non-measurable</em>,
+    and <em>verifiable vs unverifiable</em>. Two questions tell you everything.
+  </div>
+</div>
+
+<div class="main">
+
+  <!-- SLIDERS -->
+  <div class="sliders">
+    <div class="slider-block">
+      <div class="s-label">Question 1</div>
+      <div class="s-question">How measurable is a good output from your work?</div>
+      <div class="s-ends">
+        <span>Pure judgment,<br>no clear metric</span>
+        <span style="text-align:right">Clear pass/fail,<br>exact score</span>
+      </div>
+      <input type="range" id="measurability" min="0" max="100" value="50">
+      <div class="s-val" id="measurability-val">50 — somewhere in the middle</div>
+    </div>
+
+    <div class="slider-block">
+      <div class="s-label">Question 2</div>
+      <div class="s-question">How long until a serious mistake in your work becomes obvious?</div>
+      <div class="s-ends">
+        <span>Seconds —<br>instant feedback</span>
+        <span style="text-align:right">Years —<br>long feedback loop</span>
+      </div>
+      <input type="range" id="latency" min="0" max="100" value="50">
+      <div class="s-val" id="latency-val">months</div>
+    </div>
+  </div>
+
+  <!-- RIGHT COLUMN -->
+  <div class="right">
+
+    <!-- MATRIX -->
+    <div class="matrix-wrap">
+      <div class="matrix-title">Your position on the automation matrix</div>
+      <canvas id="matrix" height="280"></canvas>
+    </div>
+
+    <!-- ZONE CARD -->
+    <div class="zone-card" id="zone-card">
+      <div class="zone-eyebrow">Your zone</div>
+      <div class="zone-name" id="zone-name">—</div>
+      <div class="zone-verdict" id="zone-verdict">Adjust the sliders to classify your work.</div>
+      <div class="zone-eq" id="zone-eq"></div>
+    </div>
+
+    <!-- PROJECTION -->
+    <div class="projection">
+      <div class="proj-title">Where your zone is heading — by year</div>
+      <div class="proj-years" id="proj-years">
+        <div class="proj-yr"><div class="py-year">Now</div><div class="py-zone" id="p-now">—</div></div>
+        <div class="proj-yr"><div class="py-year">2027</div><div class="py-zone" id="p-27">—</div></div>
+        <div class="proj-yr"><div class="py-year">2029</div><div class="py-zone" id="p-29">—</div></div>
+        <div class="proj-yr"><div class="py-year">2032</div><div class="py-zone" id="p-32">—</div></div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<!-- SHARE -->
+<div class="share">
+  <div class="share-text" id="share-text">Adjust sliders to generate your result.</div>
+  <div class="copy-hint">click to copy · share your result</div>
+</div>
+
+<div class="footer">
+  Based on the model in <em>Catalini, Hui &amp; Wu (2026) — "Some Simple Economics of AGI"</em><br>
+  The automation frontier is not routine vs non-routine. It is measurable vs non-measurable.<br>
+  The binding constraint on the agentic economy is not intelligence — it is human verification bandwidth.
+</div>
+
+<script>
+// ── ZONE DEFINITIONS ─────────────────────────────────────────────────────────
+const ZONES = {
+  SAFE: {
+    id: 'SAFE',
+    name: 'Safe Industrial Zone',
+    col: '#1a7a4a',
+    bg: '#f0faf4',
+    border: '#b8e8cc',
+    matrixFill: 'rgba(26,122,74,0.08)',
+    verdict: `Your output is <strong>measurable and verifiable</strong>. Automation will reach you — c_A is already falling through your domain — but the key difference is the system can check the AI's work. Errors surface fast enough for humans to catch them before they compound.<br><br>
+    The paper's prediction for you: your wage will compress toward the marginal cost of compute, but the transition will be managed. Your survival strategy is to migrate <em>up</em> the stack — toward intent direction, exception handling, and underwriting the AI's decisions. You become the verifier, not the executor.`,
+    eq: 'c_A < w  ∧  c_H < B  →  s_v ✓  (verifiable agent zone)',
+    projection: ['Safe Industrial', 'Safe Industrial', 'Shrinking', 'Human Artisan'],
+    projNotes: ['Current', 'c_A falling', 'Wages compress', 'Migrate up or out'],
+  },
+  RISK: {
+    id: 'RISK',
+    name: 'Runaway Risk Zone',
+    col: '#b82020',
+    bg: '#fff5f5',
+    border: '#f0b8b8',
+    matrixFill: 'rgba(184,32,32,0.09)',
+    verdict: `This is the most dangerous zone in the paper's framework. Your work is <strong>cheap to automate but expensive to verify</strong>. AI will be deployed here — not because it's safe, but because it's privately profitable. The mistake payoff for the firm is: automate, capture the surplus, and externalize the tail risk.<br><br>
+    The Trojan Horse Externality accumulates here. Outputs look correct on the metrics that get measured. The hidden debt only surfaces after the feedback latency expires — often years later. By then the resources are consumed, the damage is done, and the firm that deployed has long since moved on.<br><br>
+    <strong>The paper's honest verdict:</strong> Without deliberate intervention — cryptographic audit trails, liability regimes, mandatory verification budgets — rational market forces will keep deploying into this zone regardless of the systemic risk.`,
+    eq: 'c_A < w  ∧  c_H > B  →  X_A ⚠  (Trojan Horse externality accumulates)',
+    projection: ['Runaway Risk', 'Growing', 'Deepening', 'Crisis or Regulated'],
+    projNotes: ['Now', 'More AI deployed', 'Debt compounds', 'Forced reckoning'],
+  },
+  ARTISAN: {
+    id: 'ARTISAN',
+    name: 'Human Artisan Zone',
+    col: '#1a4fa0',
+    bg: '#f0f5ff',
+    border: '#b8ccf0',
+    matrixFill: 'rgba(26,79,160,0.07)',
+    verdict: `Your work is hard to automate but <strong>remains verifiable</strong> — humans can check quality fast. This is the most defensible position in the near-term economy. The automation cost c_A hasn't collapsed through your domain yet, and your feedback loops are tight enough that verification stays affordable.<br><br>
+    The paper calls this the Human Artisan Zone. Your moat is the <em>intrinsic entropy H_i</em> of your domain — the dimensionality of the measurement space required to specify what a good output actually looks like. As long as that entropy stays high, automation stays expensive here.<br><br>
+    <strong>The threat:</strong> the Codifier's Curse. Every time you do your work well and log it, you're generating the training signal that will eventually collapse H_i. Experts are rationally mining their own tacit knowledge to capture current wages — which trains their replacement.`,
+    eq: 'c_A > w  ∧  c_H < B  →  Human comparative advantage (for now)',
+    projection: ['Human Artisan', 'Human Artisan', 'Contested', 'Some tasks → Safe Industrial'],
+    projNotes: ['Moat intact', 'KIP accumulating', 'H_i falling', 'Codifier\'s curse'],
+  },
+  TACIT: {
+    id: 'TACIT',
+    name: 'Pure Tacit Zone',
+    col: '#6a5a40',
+    bg: '#faf6ee',
+    border: '#d8cdb8',
+    matrixFill: 'rgba(106,90,64,0.07)',
+    verdict: `Your work is <strong>neither easily automated nor easily verified</strong>. You operate at the Knightian uncertainty frontier — domains where outcome probabilities are fundamentally unknowable, and where feedback loops are so long that even human verification is structurally infeasible.<br><br>
+    In the near term, this is safe. AI cannot efficiently automate what it cannot measure, and the Cost to Automate c_A stays high when the environment resists codification. But this zone has a shadow: because verification is also infeasible, accountability is also infeasible. You cannot easily be wrong in a measurable way — but you also cannot easily prove you're right.<br><br>
+    <strong>The paper's insight:</strong> as Large World Models develop, they will push this frontier outward by simulating counterfactuals in domains humans treat as unknowable. The Pure Tacit Zone is shrinking — slowly, then suddenly.`,
+    eq: 'c_A > w  ∧  c_H > B  →  Knightian frontier (both sides unaffordable)',
+    projection: ['Pure Tacit', 'Pure Tacit', 'Slowly shrinking', 'Contested frontier'],
+    projNotes: ['Both costs high', 'LWMs probing', 'Boundary moves', 'World models'],
+  },
+};
+
+// ── CLASSIFY ──────────────────────────────────────────────────────────────────
+// measurability: 0 = not measurable (c_A high), 100 = measurable (c_A low)
+// latency:       0 = instant (c_H low), 100 = years (c_H high)
+function classify(measurability, latency) {
+  const canAutomate = measurability > 48;   // c_A < w
+  const canVerify   = latency < 52;         // c_H < B
+  if ( canAutomate &&  canVerify) return ZONES.SAFE;
+  if ( canAutomate && !canVerify) return ZONES.RISK;
+  if (!canAutomate &&  canVerify) return ZONES.ARTISAN;
+  return ZONES.TACIT;
+}
+
+// ── MATRIX DRAW ───────────────────────────────────────────────────────────────
+let canvas, ctx, canvasW, canvasH;
+
+function initCanvas() {
+  canvas = document.getElementById('matrix');
+  const dpr = window.devicePixelRatio || 1;
+  canvasW = canvas.parentElement.clientWidth - 48;
+  canvasH = 280;
+  canvas.width  = Math.round(canvasW * dpr);
+  canvas.height = Math.round(canvasH * dpr);
+  canvas.style.width  = canvasW + 'px';
+  canvas.style.height = canvasH + 'px';
+  ctx = canvas.getContext('2d');
+  ctx.scale(dpr, dpr);
+}
+
+function drawMatrix(m, l) {
+  if (!ctx) return;
+  const W = canvasW, H = canvasH;
+  const pad = { t: 22, r: 12, b: 36, l: 42 };
+  const cw = W - pad.l - pad.r;
+  const ch = H - pad.t - pad.b;
+
+  ctx.clearRect(0, 0, W, H);
+
+  // Thresholds (in canvas coords)
+  const thX = pad.l + cw * 0.5;
+  const thY = pad.t + ch * 0.5;
+
+  // Zone fills
+  const fills = [
+    { x: pad.l, y: pad.t,  w: cw*0.5, h: ch*0.5, z: ZONES.RISK },
+    { x: thX,   y: pad.t,  w: cw*0.5, h: ch*0.5, z: ZONES.TACIT },
+    { x: pad.l, y: thY,    w: cw*0.5, h: ch*0.5, z: ZONES.SAFE },
+    { x: thX,   y: thY,    w: cw*0.5, h: ch*0.5, z: ZONES.ARTISAN },
+  ];
+  fills.forEach(f => {
+    ctx.fillStyle = f.z.matrixFill;
+    ctx.fillRect(f.x, f.y, f.w, f.h);
+  });
+
+  // Zone name labels
+  ctx.textAlign = 'center';
+  [
+    { cx: pad.l + cw*0.25, cy: pad.t + ch*0.18, z: ZONES.RISK },
+    { cx: pad.l + cw*0.75, cy: pad.t + ch*0.18, z: ZONES.TACIT },
+    { cx: pad.l + cw*0.25, cy: pad.t + ch*0.82, z: ZONES.SAFE },
+    { cx: pad.l + cw*0.75, cy: pad.t + ch*0.82, z: ZONES.ARTISAN },
+  ].forEach(({cx, cy, z}) => {
+    ctx.fillStyle = z.col + 'cc';
+    ctx.font = 'bold 10px Georgia';
+    ctx.fillText(z.name.split(' ')[0] + ' ' + (z.name.split(' ')[1] || ''), cx, cy);
+  });
+
+  // Grid lines
+  ctx.setLineDash([4, 5]);
+  ctx.strokeStyle = '#d8d0c4';
+  ctx.lineWidth = 1;
+  ctx.beginPath(); ctx.moveTo(thX, pad.t); ctx.lineTo(thX, pad.t+ch); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(pad.l, thY); ctx.lineTo(pad.l+cw, thY); ctx.stroke();
+  ctx.setLineDash([]);
+
+  // Axes
+  ctx.strokeStyle = '#c8c0b4';
+  ctx.lineWidth = 1;
+  ctx.beginPath();
+  ctx.moveTo(pad.l, pad.t);
+  ctx.lineTo(pad.l, pad.t + ch);
+  ctx.lineTo(pad.l + cw, pad.t + ch);
+  ctx.stroke();
+
+  // Axis labels
+  ctx.fillStyle = '#aaa090';
+  ctx.font = '9px monospace';
+  ctx.textAlign = 'center';
+  ctx.fillText('← hard to automate    measurability    easy to automate →', pad.l + cw/2, pad.t + ch + 22);
+  ctx.save();
+  ctx.translate(14, pad.t + ch/2);
+  ctx.rotate(-Math.PI/2);
+  ctx.fillText('← fast feedback    latency    slow / years →', 0, 0);
+  ctx.restore();
+
+  // Threshold labels
+  ctx.fillStyle = '#c8c0b4';
+  ctx.font = '9px monospace';
+  ctx.textAlign = 'center';
+  ctx.fillText('c_A = w', thX, pad.t - 7);
+  ctx.textAlign = 'right';
+  ctx.fillText('c_H = B', pad.l - 3, thY + 3);
+
+  // User dot position
+  // m=0 → left (hard to automate), m=100 → right (easy)
+  // l=0 → bottom (fast feedback), l=100 → top (slow)
+  const dotX = pad.l + cw * (m / 100);
+  const dotY = pad.t + ch * (l / 100);
+
+  const zone = classify(m, l);
+
+  // Glow
+  const grad = ctx.createRadialGradient(dotX, dotY, 0, dotX, dotY, 22);
+  grad.addColorStop(0, zone.col + '40');
+  grad.addColorStop(1, 'transparent');
+  ctx.beginPath();
+  ctx.arc(dotX, dotY, 22, 0, Math.PI * 2);
+  ctx.fillStyle = grad;
+  ctx.fill();
+
+  // Crosshairs
+  ctx.setLineDash([3, 4]);
+  ctx.strokeStyle = zone.col + '55';
+  ctx.lineWidth = 1;
+  ctx.beginPath(); ctx.moveTo(dotX, pad.t); ctx.lineTo(dotX, pad.t+ch); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(pad.l, dotY); ctx.lineTo(pad.l+cw, dotY); ctx.stroke();
+  ctx.setLineDash([]);
+
+  // Dot
+  ctx.beginPath();
+  ctx.arc(dotX, dotY, 8, 0, Math.PI * 2);
+  ctx.fillStyle = zone.col;
+  ctx.fill();
+  ctx.strokeStyle = '#ffffff';
+  ctx.lineWidth = 2;
+  ctx.stroke();
+
+  // 2030 drift arrow (automation makes m shift right over time for measurable work)
+  const drift = Math.min(m + 22, 98);
+  const dotX30 = pad.l + cw * (drift / 100);
+  if (Math.abs(dotX30 - dotX) > 6) {
+    ctx.beginPath();
+    ctx.strokeStyle = zone.col + '44';
+    ctx.lineWidth = 1.5;
+    ctx.setLineDash([4, 4]);
+    ctx.moveTo(dotX + 10, dotY);
+    ctx.lineTo(dotX30 - 6, dotY);
+    ctx.stroke();
+    ctx.setLineDash([]);
+    // arrowhead
+    ctx.beginPath();
+    ctx.fillStyle = zone.col + '44';
+    ctx.moveTo(dotX30, dotY);
+    ctx.lineTo(dotX30 - 8, dotY - 4);
+    ctx.lineTo(dotX30 - 8, dotY + 4);
+    ctx.closePath();
+    ctx.fill();
+    ctx.fillStyle = '#aaa090';
+    ctx.font = '8px monospace';
+    ctx.textAlign = 'center';
+    ctx.fillText('2030→', (dotX + dotX30) / 2, dotY - 7);
+  }
+}
+
+// ── SLIDER LABELS ─────────────────────────────────────────────────────────────
+const mLabels = [
+  [0,  'pure judgment — no clear metric'],
+  [15, 'mostly intuitive, hard to score'],
+  [30, 'partially measurable — some proxies'],
+  [50, 'somewhere in the middle'],
+  [65, 'clear criteria, mostly scoreable'],
+  [80, 'well-defined metrics, tests exist'],
+  [95, 'binary — pass/fail or exact score'],
+  [100,'fully automated test suite'],
+];
+const lLabels = [
+  [0,  'seconds — instant (compiler, test suite)'],
+  [12, 'minutes to hours'],
+  [25, 'days — end of sprint, A/B test'],
+  [40, 'weeks — user feedback, reviews'],
+  [55, 'months — product metrics, churn'],
+  [70, 'a year — annual review, market'],
+  [85, 'several years — legal, medical, VC'],
+  [100,'a decade or more — policy, research'],
+];
+
+function getLabel(val, labels) {
+  let best = labels[0];
+  for (const l of labels) { if (val >= l[0]) best = l; }
+  return best[1];
+}
+
+// ── UPDATE ─────────────────────────────────────────────────────────────────────
+function update() {
+  const m = +document.getElementById('measurability').value;
+  const l = +document.getElementById('latency').value;
+
+  document.getElementById('measurability-val').textContent = getLabel(m, mLabels);
+  document.getElementById('latency-val').textContent = getLabel(l, lLabels);
+
+  drawMatrix(m, l);
+
+  const zone = classify(m, l);
+
+  // Zone card
+  const card = document.getElementById('zone-card');
+  card.style.background = zone.bg;
+  card.style.borderColor = zone.border;
+
+  const name = document.getElementById('zone-name');
+  name.textContent = zone.name;
+  name.style.color = zone.col;
+
+  document.getElementById('zone-verdict').innerHTML = zone.verdict;
+  const eq = document.getElementById('zone-eq');
+  eq.textContent = zone.eq;
+  eq.style.color = zone.col;
+
+  // Projection
+  const ids = ['p-now','p-27','p-29','p-32'];
+  zone.projection.forEach((z, i) => {
+    const el = document.getElementById(ids[i]);
+    el.textContent = z;
+    el.style.color = ZONES[
+      z.includes('Industrial') || z.includes('Safe') ? 'SAFE' :
+      z.includes('Risk') ? 'RISK' :
+      z.includes('Artisan') ? 'ARTISAN' : 'TACIT'
+    ]?.col || '#888';
+  });
+
+  // Share text
+  const mDesc = getLabel(m, mLabels);
+  const lDesc = getLabel(l, lLabels);
+  document.getElementById('share-text').textContent =
+    `My work lands in the ${zone.name} (measurability: ${mDesc} / feedback latency: ${lDesc}). Via "Some Simple Economics of AGI" — Catalini, Hui & Wu (MIT, 2026)`;
+}
+
+// ── COPY ON CLICK ──────────────────────────────────────────────────────────────
+document.getElementById('share-text').addEventListener('click', function() {
+  navigator.clipboard?.writeText(this.textContent).catch(() => {});
+  const orig = this.textContent;
+  const hint = document.querySelector('.copy-hint');
+  hint.textContent = 'copied ✓';
+  setTimeout(() => { hint.textContent = 'click to copy · share your result'; }, 2000);
+});
+
+// ── INIT ───────────────────────────────────────────────────────────────────────
+document.getElementById('measurability').addEventListener('input', update);
+document.getElementById('latency').addEventListener('input', update);
+
+window.addEventListener('load', () => {
+  initCanvas();
+  update();
+  window.addEventListener('resize', () => { initCanvas(); update(); });
+});
+</script>
+</body>
+</html>
